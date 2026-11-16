@@ -45,6 +45,12 @@ skipping introductory TOC etc., i.e., the first page of first text.
 Other options include:
 * `-b` (blank pages skipped in scan so scan image number doesn't count them), 
 * `-br` (pages which represent a new file to force a break when script not working properly),
+
+  For both options, give *printed* page numbers (the milestone numbers they should come out
+  as), not scan numbers. With `-b 98`, when the count reaches 98 the script writes an empty
+  `[98]` and numbers that scan as 99, and every page after it is shifted up one too. List every
+  missing page, comma-separated, in order. See "Page numbers drift: missing scans" below for how
+  to find them.
 * `-c` Clear files from in and out folders and copy in new raw chunk files for the volume in question, 
 * `-d` turn on debugging.
 
@@ -91,6 +97,30 @@ at the top of `workspace/out`.
 
 If you prefer to run and check each step by hand, the two scripts above still work exactly as
 before; `process_volume.py` is just a convenience wrapper around them.
+
+### Page numbers drift: missing scans
+
+If a volume's milestones start out right but end up one or more pages too low, a page is
+usually missing from the scans. Most often it's the **blank back of a text's last page**,
+between a short end-of-text page and the next text's one-line title page. Occasionally it's a
+real page of text, or a scan is a duplicate of some other page.
+
+To find where:
+
+* **Printed page numbers.** Each scan has its printed page number in the right margin. OCR it
+  with `tesseract` and see where `printed − scan` changes:
+
+  ```
+  magick out_0600.tif -gravity East -crop 2%x100%+0+0 +repage -rotate 90 x.png
+  tesseract x.png - --psm 7 -c tessedit_char_whitelist=0123456789
+  ```
+* **The ༄༅ mark.** In the OCR volume, ༄༅ starts each odd printed page. Look for where it moves
+  from even-numbered to odd-numbered scans.
+
+Then either give the missing page numbers to `-b` and rerun (best), or shift the finished
+docs with `adjust_pg_nums.py -d 1 -s <first wrong page>`, once per gap and in order. A
+duplicated or wrong scan should be removed from both the scans and the OCR, with later headers
+lowered by one, before running. Otherwise the matcher loses its place there.
 
 ### Diagnosing a failed run with `diagnose_log.py`
 

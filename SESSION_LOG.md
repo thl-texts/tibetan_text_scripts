@@ -5,6 +5,51 @@ between machines. Newest entries first. Add a new entry when a session makes a
 substantive fix, decision, or leaves something in-progress worth knowing about;
 skip trivial sessions.
 
+## 2026-11-15 — Vols 131, 132, 040: page-number drift from unscanned blank pages; vol 040 scan/OCR repair
+
+No code changes; all fixes were to data and to how the scripts are run. The pattern behind
+all three volumes: the **blank back page after a text's last page often wasn't scanned**, so
+every milestone after it comes out one page too low. It sits between a short end-of-text page
+(closing with མཪྴ་ལམ།། or similar) and the next text's one-line title page.
+
+**How to find the drift points**
+- *OCR ༄༅ parity:* in `resources/ocr/kama-vol-NNN.txt`, ༄༅ marks odd printed pages. List
+  which scans start with ༄༅ (OCR often renders it `་༅`/`་་།`, so test for `༅` in the first few
+  characters) and see where it flips from even to odd scan numbers.
+- *Printed margin numbers (more direct):* the scans carry the printed page number in the right
+  margin. Crop and OCR it per scan:
+  `magick out_0600.tif -gravity East -crop 2%x100%+0+0 +repage -rotate 90 x.png && tesseract x.png - --psm 7 -c tessedit_char_whitelist=0123456789`.
+  About half the scans read cleanly, which is enough to see where `printed − scan` changes.
+- *Text continuity:* fuzzy-search the first/last OCR line of each scan in the Unicode chunk
+  docs (`workspace/in/temp/*.txt`). A gap of roughly a page's worth of characters between
+  consecutive scans means a page of *text* is missing, not just a blank.
+
+**Vol 131** — `KAMA-131-b` drifted at scan 217 (p.214 blank unscanned). Fixed after the fact:
+`adjust_pg_nums.py -d 1 -s 214` on `-b`, and `-d 1 -s 1` on `-c` and `-d`.
+
+**Vol 132** — `KAMA-132-d` had two unscanned blanks (pp.530, 552). Fixed with
+`adjust_pg_nums.py -d 1 -s 530` then `-d 1 -s 552`. NB: `adjust_pg_nums.py` overwrites its
+`-bak.docx` on every run, so copy the original first if you run it twice on one file.
+
+**Vol 040** — first run missed 799 milestones. Causes and fixes:
+- Scans `out_0757`–`out_0800` (in `../Kama/scans/kama-vol-040/`) were upside down; rotated 180°
+  keeping 1-bit LZW min-is-white. (`magick mogrify` flips photometric to min-is-black unless you
+  pass `-define quantum:polarity=min-is-white`.) Pages 755–800 were re-OCRed separately and
+  spliced into the OCR volume (new OCR's `--- Page N ---` headers converted to `out_NNNN.tif`).
+- **Scan `out_0666` was a duplicate of printed page 752** (scan 752 also has it); no text was
+  missing there. The matcher missed it, overshot and never recovered. Deleted the scan, renamed
+  scans 667–801 → 666–800, removed the OCR page and lowered later OCR headers by one. **The
+  vol 040 scans now number 1–800.**
+- Missing pages (printed numbers): blanks 98, 340, 414, 592, 658, 758, plus **p.590, a real text
+  page never scanned**. Handled at run time with `-b` instead of patching afterward (see README).
+- A noise line (`་ཀྱི་་་`) on the doc-`g` title page (scan 678) counted as a skipped line, which
+  pushed the search start in the new doc past the title. Deleted it from the OCR. Then `-br 679`
+  forced the switch to doc `g` at its title page: doc `f` ends with a run of `྅` filler, so the
+  "end of doc" test didn't fire.
+- Final: `process_volume.py -v 40 -a -m -- -s 6 -b 98,340,414,590,592,658,758 -br 679` →
+  23 misses / 4645; docs run [1]–[800] in order. Hand fixes left to the user: p.85 (scan 90 OCR
+  is empty garbage), p.590 line milestones (no scan) and 591.1–591.5, plus scattered single lines.
+
 ## 2026-10-25 — Status check; vol 091 & 122 closed; memory consolidated into the repo
 
 Status review only, no code changes. Confirmed by the user: **vol 091 and vol 122 have both been

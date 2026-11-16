@@ -69,6 +69,17 @@ the per-run logs in `workspace/logs/`.
   `clean_ocr_line`). Preserve these characters exactly when editing; they are easy to
   mangle. Milestones use the format `[23.4]` (page.line) and `[23]` (page start).
 
+- **`-b` semantics.** `insert_milestones.py -b` feeds both `pgs_to_skip` and `OCRVol.badblanks`.
+  The skips list holds strings but is compared against int page numbers, so it never matches;
+  in practice `-b` only acts through `badblanks`. Those are *milestone* (printed) numbers. On
+  reaching one, `get_milestone` emits an empty `[N]`, numbers the line N+1 and bumps `adj`, so
+  later values already include earlier shifts. Use it for pages missing from the scans.
+- **Misses cascade.** Each miss (and each too-short OCR line) adds `0.5 * avglnlen * skipped`
+  to `UniVol.index` in `get_search_chunk`, and the search never moves backward. So one bad OCR
+  page, or a noise line at the top of a new doc's first page, can push the index past the
+  real text for good. Fix the data (remove the bad page or noise line) or force the doc switch
+  with `-br <page>`, rather than raising the threshold.
+
 ## Code layout
 
 - `process_volume.py` — orchestrator that chains `insert_milestones.py` then
