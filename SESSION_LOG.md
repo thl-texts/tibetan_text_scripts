@@ -429,3 +429,27 @@ not re-run against vol 122.
   text of 190.6 and 191–200 removed), then ran `process_volume.py -v 1 --threshold 50 -a -m -- -s 1 -ns`
   → 4412 milestones, 46 missed. The new paged docs replaced `Kama/WordDocs/Paged/Kama-v001/` (old ones in
   `old-pgd-2026-12-20/`). Write-up: `Kama/Kama-vol-001-sources.odt`.
+
+## 2026-12-21 — Vol 001: texts 23–25 added, p. 202 milestones corrected
+
+- **Texts 23–25** (pp. 190.5–200.4), missing from the Word docs, were transcribed from scans 362–372 (OCR corrected
+  against the page images), approved by Than, and merged into `Kama/WordDocs/Paged/Kama-v001/KAMA-001-b-pgd.docx`
+  after `མངྒ་ལཾ།། །།` in 190.5. The standalone copy is `KAMA-001-b-texts23-25-DRAFT.docx` in the same folder.
+- **p. 202:** its 5 line milestones were misplaced because the OCR of scan 374 lost the left side of the page. Re-set
+  by hand from the scan.
+- Backup of doc b before both changes: `Kama-v001/old-pgd-2026-12-21/`.
+- **Caution:** the unpaged `workspace/in/KAMA-001-b.docx` and the run file `resources/ocr/kama-vol-001.txt` still lack
+  texts 23–25, so re-running vol 001 would drop them. Edit the paged doc instead.
+
+## 2026-12-21 — Vol 001: the 46 missed milestones resolved
+
+All seven paged docs (`Kama/WordDocs/Paged/Kama-v001/KAMA-001-a…g-pgd.docx`) corrected against the scans. Only
+milestones changed; the wording is identical. Backups: `old-pgd-2026-12-21/before-46-misses/`.
+
+- Many "misses" were phantom OCR lines, so those pages were renumbered: 7, 12, 70, 144, 168, 176, 320, 406, 687.
+- Pages with no usable OCR, not in the miss log, now marked: 395, 407, 445, 796.
+- Misplaced neighbours moved: 396, 397, 408, 446, 447, 797; also 4, 84, 94, 213, 282, 286, 704, 766 (found by audit).
+- Chart pages 407, 408, 470–473 carry only `[p][p.1]`, because the docs list the cells in a different order from the print lines.
+- p. 139 (title page): its title line was missing from doc b; added from scan 311 (backup: `old-pgd-2026-12-21/before-p139-title/`).
+- Blank versos, correctly unmarked: 8, 38, 96, 100, 120, 124, 206, 248, 474, 552, 794.
+- `kama-vol-001-missed-ms.log` is now out of date. Do not re-run insert_milestones/process_volume on vol 001.
