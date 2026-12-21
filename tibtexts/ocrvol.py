@@ -8,7 +8,10 @@ class OCRVol:
     """
     LINE_FRAG_SYLLABLES = 5
 
-    def __init__(self, path, startat=0, skips=[], translen=10, maxskips=10, badblanks=[]):
+    # --nospace (BDRC OCR): punctuation written differently from the Word docs, mapped to the docs' form
+    NOSPACE_PAIRS = (('༎', '།།'), ('༴', '།'), ('༑', '།'), ('༏', '།'), ('༐', '།'), ('༌', '་'))
+
+    def __init__(self, path, startat=0, skips=[], translen=10, maxskips=10, badblanks=[], nospace=False):
         self.inpath = path
         # print(path)
         vnmtc = re.search(r'vol[\-\_](\d+)', self.inpath)
@@ -18,6 +21,7 @@ class OCRVol:
         # but startat becomes one lower for ever page skipped
         self.pgsskipped = set()  # Keep track of number of pages already skipped to subtract from MS counter
         self.badblanks = badblanks
+        self.nospace = nospace  # drop spaces and normalize shad variants in line fragments
         self.maxskips = maxskips * 7  # maxskips given is number of pages, multiply by 7 to get rough number of lines
         self.translen = translen
         self.lines = []
@@ -75,6 +79,12 @@ class OCRVol:
             # Clean up OCR line
             ln = ln.replace('་་', '་').replace('།་', '།').replace(' ་', ' ')  # remove extra tseks
             ln = ln.replace('༷', '').replace('༵', '')  # Removing the nges bzung (emphasis) marks
+            if self.nospace:
+                # BDRC OCR omits the space after a shad and uses ༎/༴ where the docs have '། །'/'༴ ';
+                # the Unicode doc side ignores spaces too (UniVol nospace), so compare without them
+                for a, b in self.NOSPACE_PAIRS:
+                    ln = ln.replace(a, b)
+                ln = ln.replace(' ', '')
             lnpts = ln.split('་')
             ln = '་'.join(lnpts[0:self.LINE_FRAG_SYLLABLES])
             ln = ln.strip('༄༅།་ ')

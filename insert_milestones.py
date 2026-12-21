@@ -17,6 +17,7 @@ import logging
 import argparse
 
 debugon = False
+nospace = False  # -ns: compare OCR and doc text without spaces (BDRC OCR)
 debugpgst = 0
 unidocs = []
 avg_ln_len = 0
@@ -112,12 +113,12 @@ def set_unidocs(pth):
 
 
 def get_next_unidoc():
-    global unidocs, avg_ln_len
+    global unidocs, avg_ln_len, nospace
     if len(unidocs) == 0:
         return None
     udoc = unidocs.pop(0)
     print("\nDoing {}".format(udoc))
-    return UniVol(udoc, avg_ln_len)
+    return UniVol(udoc, avg_ln_len, nospace=nospace)
 
 
 def find_insertion_point(doc, linebeg, lines_skipped):
@@ -247,7 +248,8 @@ def do_insertions(inpath, outpath, volflnm, startsat, blankpgs, breaks):
     # msout.write("Milestones Missed:\n")
     print("Pages to skip: " + ", ".join([str(pg) for pg in pgs_to_skip]))
     print("Ocr volume: " + ocrfolder + '/{}.txt'.format(volflnm))
-    vol = OCRVol(ocrfolder + '/{}.txt'.format(volflnm), startat=startsat, skips=pgs_to_skip, badblanks=blankpgs)
+    vol = OCRVol(ocrfolder + '/{}.txt'.format(volflnm), startat=startsat, skips=pgs_to_skip, badblanks=blankpgs,
+                 nospace=nospace)
     avg_ln_len = vol.avg_line_length
     logging.info("Vol has {} lines and is {} characters long".format(vol.line_count, vol.length))
     logging.info("Vol average line length: {}".format(avg_ln_len))
@@ -392,6 +394,9 @@ parser.add_argument('-o', '--out', default='./tibetan_text_scripts/workspace/out
 parser.add_argument('-c', '--clear', action='store_true',
                     help='Reset workspace to rerun: clear out/ and in/temp, clear top-level in/, '
                          'and restore originals from in/bak (to wipe everything, use clear_all.py)'),
+parser.add_argument('-ns', '--nospace', action='store_true',
+                    help='Match without spaces and map OCR shad variants (༎ ༴ ༑) to the docs\' forms. For OCR that '
+                         'leaves out the space after a shad, e.g. BDRC OCR (vol 027)')
 parser.add_argument('-d', '--debug', action='store_true',
                     help='Print debugging information')
 parser.add_argument('-ds', '--debugstart', default=1,
@@ -431,6 +436,7 @@ if __name__ == "__main__":
         exit(0)
 
     debugon = kwargs['debug']
+    nospace = kwargs['nospace']
     debugpgst = kwargs['debugstart']
 
     # OCR usually seem to start on pg 7, vol 1 starts at 167

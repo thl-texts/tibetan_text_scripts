@@ -1,6 +1,6 @@
 ---
 name: project-kama-pipeline-state
-description: "Where the Kama pipeline stands (as of 2026-10-25): tooling merged to master, vols 066/067/084/091/122 done; nothing open"
+description: "Where the Kama pipeline stands (as of 2026-12-20; vols 027/001 done, 129 converted): tooling on master, vols 066/067/084/091/122 posted; 040/126-132 milestoned 2026-11-08/15"
 metadata:
   type: project
 ---
@@ -17,7 +17,9 @@ docx styles (`add_styles2docx.py`), or both via `process_volume.py`
 - Volumes done and posted to Teams: 066, 067 (after OCR fix, 5 missed), 084 (a–e, 12 missed),
   **091 and 122 (re-run correctly, confirmed 2026-10-25)**.
 - Open items: none for specific volumes. Only the unscheduled [[project-improvement-backlog]].
+- 2026-11-08/15: vols 126–128, 130–132 and 040 milestoned on this machine. 131/132 needed page shifts for unscanned blank pages ([[project-missing-blank-verso-drift]]). 040 needed scan/OCR repair; hand fixes are left for p.85 and p.590 ([[project-vol040-repair]]).
 
+- 2026-12-20: vol 027 done from BDRC PDF OCR (9 misses); vol 001 re-milestoned (46 misses, docs lack texts 23–25); vol 129 converted, not yet run. New tools: `convert_bdrc_ocr.py` and `insert_milestones.py -ns` (use for any BDRC OCR). See SESSION_LOG 2026-12-20.
 **Config facts:** `insert_milestones.py` `ocrfolder = './tibetan_text_scripts/resources/ocr'`
 (commit 2951d4a). Scripts expect to run from the repo's *parent* dir.
 

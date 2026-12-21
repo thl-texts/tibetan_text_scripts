@@ -387,3 +387,45 @@ object has no attribute 'filename'` in `insert_milestones.do_insertions`. Cause:
 returned `None`. Now `do_insertions` detects that, prints/logs a clear message, deletes the empty
 `-missed-ms.log`, and exits 1 (which `process_volume.py` treats as a failed insert step). Compiles;
 not re-run against vol 122.
+
+## 2026-11-21 — Kama vol 133 fixes; vol 027 diagnosis and pagination from borrowed BDRC scans (in progress)
+
+- **Vol 133:** the OCR for printed p.483 (scan 486) was a copy of p.482's text; re-OCRed the scan (cropped
+  to the text block, tesseract bod). KAMA-133-f.docx was missing a passage at 504.6–505.2 (the user added it)
+  and its afterword is a revised text: a sentence was moved from 516.3–5 to 519.3. Edited the docx to match
+  the print. The user confirmed the run then worked. OCR headers from 0371 on are one higher than the scan
+  filenames (scan `out_0370a.tif` = printed 366).
+- **Vol 027:** the Word docs are real vol 027 (one text, འདུས་པ་མདོའི་དབང་ཆོག་རིན་ཆེན་ཕྲེང་བ, 371 ff. per
+  the vol 133 catalog). The local scans/OCR labelled 027 are **vol 017** (title page བཅུ་བདུན་པ, edge stamp
+  KAMA017; the OCR is the vol-017 OCR with its label changed). The real scans are archive.org
+  bdrc-W1PD100944-26, a restricted lending item that can't be downloaded. With the user's agreement, I'm
+  reading line starts from the borrowed viewer (no images kept) and cutting the Word doc text at those points.
+  Pages 2–53 done; resume at p.54. Method, scripts and status are in
+  `workspace/vol027-align/NOTES.md` (gitignored folder, this machine only).
+
+## 2026-12-20 — BDRC OCR conversion (vols 027, 129), `-ns` matching, vol 001 re-milestoned
+
+- **New `convert_bdrc_ocr.py`.** BDRC's OCR (run on a PDF of the scans) marks pages `--- Page N ---`. The
+  script writes a copy in the standard `tbocrtifs/kama-vol-NNN/out_NNNN.tif` format: header = PDF page,
+  blank line before each header, empty headers for pages BDRC skipped. `-l <page>` drops the back matter's
+  text (keeps headers). The input is never modified.
+- **New `insert_milestones.py -ns/--nospace`** (opt-in; `OCRVol(nospace=)`, `UniVol(nospace=)`). BDRC OCR has
+  no space after a shad and writes `༎`/`༴` where the docs have `། །`/`༴ `, so most fragments with
+  punctuation went over the fuzzy distance. `-ns` drops spaces on both sides (UniVol adds ' ' to
+  `search_ignore`, so `chunk_map` keeps raw offsets right) and maps the OCR shad variants. Vol 027 went from
+  2533 misses to 9. It also helped the old vol 001 OCR (2670 → 46).
+- **Vol 027 (done):** the borrowed-viewer method was abandoned. `convert_bdrc_ocr.py -v 27 <bdrc> -l 752`,
+  then `process_volume.py -v 27 -a -m -- -s 11 -br 425,639 -ns -c` → 9 misses. Each doc ends in a long `྅`
+  run, so a doc switch can fail when the last line start is >100 chars from the end: d→e needed
+  `-br 425`. e→f switched on its own, so `-br 533` was wrong (it forced a second switch). Removing the back
+  matter changed the average OCR line length (138→145), which shifts the skip jumps, so a fragile stretch can
+  flip from recovering to drifting.
+- **Vol 129:** converted (`-l 464`, `-s 11`, checked at every catalog text start and end). Docs are in
+  `Kama/WordDocs/kama-v129/`. Not yet run.
+- **Vol 001:** the scans, OCR and catalog are one edition (printed = scan − 172; vol TOC at scans 171–176
+  between pp. 4 and 5). The Word docs lack catalog texts 23–25 (pp. 190.5–200.4). The old paged docs were
+  +1 off from p.5 (scan 172 has no OCR header, so the 171–176 skip only skipped 5) and drifted at p.191.
+  Rebuilt `resources/ocr/kama-vol-001.txt` with headers numbered by printed page (front matter/TOC dropped,
+  text of 190.6 and 191–200 removed), then ran `process_volume.py -v 1 --threshold 50 -a -m -- -s 1 -ns`
+  → 4412 milestones, 46 missed. The new paged docs replaced `Kama/WordDocs/Paged/Kama-v001/` (old ones in
+  `old-pgd-2026-12-20/`). Write-up: `Kama/Kama-vol-001-sources.odt`.

@@ -149,6 +149,18 @@ the per-run logs in `workspace/logs/`.
   number part isn't all digits (e.g. `out_XXXX.tif`) is treated as a *placeholder* for a page
   awaiting its real number: it's skipped by the shift (so an unbounded `-s N` won't disturb it —
   no need to bound with `-e`) and reported as a reminder to rename it by hand afterward.
+- `convert_bdrc_ocr.py` — converts a BDRC OCR export (made from a PDF of the scans, pages marked
+  `--- Page N ---`) into the standard OCR volume format: one `tbocrtifs/kama-vol-NNN/out_NNNN.tif`
+  header per PDF page, with empty headers filled in for pages BDRC skipped (blank pages) so the
+  numbering stays contiguous. Never modifies the input; writes `resources/ocr/kama-vol-NNN.txt` by
+  default (`-o` overrides, `-f` to overwrite). Then pass the PDF page of printed page 1 as
+  `insert_milestones.py -s`. First used for vol 027 (2026-12-20). `-l <page>` drops the text of
+  later pages (publisher's back matter that isn't in the Word docs) but keeps their headers.
+  **BDRC OCR needs `insert_milestones.py -ns/--nospace`:** it leaves out the space after a shad
+  (`ལ།དབང` vs the docs' `ལ། དབང`) and writes `༎`/`༴` where the docs have `། །`/`༴ `, so most
+  fragments with punctuation exceeded the fuzzy-match distance and the run drifted. `-ns` drops
+  spaces on both sides (UniVol adds ' ' to `search_ignore`, so `chunk_map` keeps raw offsets
+  right) and maps the OCR shad variants to the docs' forms. Vol 027: 2533 misses without it, 9 with.
 - `adjust_pg_nums.py` — shifts page/line milestone numbers in a range within a styled `.docx`
   (the `[p.l]` milestones, not OCR headers; `adjust_ocr_pgnums.py` is the OCR-side counterpart).
 - `split_into_texts_delim.py` / `split_into_text_spread.py` — split a volume into texts on

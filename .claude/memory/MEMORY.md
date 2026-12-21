@@ -12,3 +12,5 @@
 - [Improvement backlog](project_improvement_backlog.md) — unscheduled code-quality suggestions; confirm before doing.
 - [Tibetan review format](feedback_tibetan_review_format.md) — use a fill-in table doc, not chat questions, when asking the user to correct Tibetan Unicode.
 - [Prefer running original tool](feedback_prefer_running_original_tool.md) — before reverse-engineering a legacy format, check if the real tool can run via Wine/CrossOver.
+- [Missing blank verso drift](project_missing_blank_verso_drift.md) — page numbers drift where a blank back page wasn't scanned; find via margin numbers/༄༅, fix with -b.
+- [Vol 040 repair](project_vol040_repair.md) — 2026-11-15: dup scan 666 deleted, scans renumbered 1–800, OCR edits, 23 misses; p.85/p.590 by hand.

@@ -19,8 +19,11 @@ class UniVol:
         ('༑', '།'),
     )
 
-    def __init__(self, fpath, avglnlen):
+    def __init__(self, fpath, avglnlen, nospace=False):
         self.text = ''
+        if nospace:
+            # Leave spaces out of search chunks (chunk_map keeps raw offsets right) to match OCR without spaces
+            self.search_ignore = self.search_ignore + ' '
         self.path = fpath
         pthpts = fpath.split('/')
         self.filename = pthpts.pop()
