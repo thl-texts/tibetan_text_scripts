@@ -5,6 +5,34 @@ between machines. Newest entries first. Add a new entry when a session makes a
 substantive fix, decision, or leaves something in-progress worth knowing about;
 skip trivial sessions.
 
+## 2026-12-21 — Kama vol 1 bibliographic records made from the catalog spreadsheet
+
+**To do next Kama session: review the new records in `../Kama/bibls/` against the repo's existing
+ones** in `../thlib-texts-xml/catalogs/xml/km/tg/0/` (`km-tg-0001`–`0043`), then decide whether the
+new ones replace them.
+
+- Source: TEXTS sheet of `../Kama/Catalog/Nyingma Kama Catalog Current from 1_18_23.ods`, rows 5–47
+  (43 texts; rows 2–4 are front matter and were left out). The spreadsheet was not changed.
+- Output: `../Kama/bibls/km-tg-0001-bib.xml` … `0043`, all valid against `xtibbibl3.dtd`. That
+  folder is not in any git repo. Made with an earlier form of `make_kama_bibls.py` (new here; same
+  output apart from the date).
+- The repo's 2023-10-20 records already matched the sheet on title, author, pages, doxography and
+  margin titles. The new ones keep the same IDs, filenames and structure. Decisions by the user:
+  - blank pages are not recorded;
+  - NOTES go in `<note lang="eng">` in `physdecl` (texts 24, 35), and the text 12 title-source
+    comment in `<discussion type="normalized-title">`;
+  - no author means no `<origination>`, instead of an author "None" (13, 15, 31, 33, 34, 42, 43).
+- Left as is at the user's request, for the review:
+  - text 12 still has a front title line, though its comment says no title appears in the text;
+  - the notes on 24 and 35 are verbatim working notes, maybe not wanted in public;
+  - likely typos copied from the sheet: text 7 title དྲག་པའི (དྲུག་པའི?), text 30 author དཔོོན (དཔོན?),
+    text 35 author དྨརྨ་ཤྲཱི (དྷརྨ་ཤྲཱི?); text 9 has ལོ་ཆེན་དྷཱརྨ་ཤྲཱི, maybe the same person as 32/35/36;
+  - blank page 8 is on text 1's row but probably belongs to text 2.
+- Also seen in the sheet: `SidesCalculated` is wrong (0.17) for vol 1 texts 30–43 and text 1010, so
+  sides are worked out from the start and end pages; VOLUMES lists vol 5 twice.
+- Later volumes use columns that have no agreed markup yet: Annotations Author (one cell holds
+  translators), OUT, Vol. 2nd Let, BlankPagesNoNumber, NGB master catalog #.
+
 ## 2026-11-15 — Vols 131, 132, 040: page-number drift from unscanned blank pages; vol 040 scan/OCR repair
 
 No code changes; all fixes were to data and to how the scripts are run. The pattern behind
