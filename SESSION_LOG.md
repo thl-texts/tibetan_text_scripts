@@ -5,6 +5,11 @@ between machines. Newest entries first. Add a new entry when a session makes a
 substantive fix, decision, or leaves something in-progress worth knowing about;
 skip trivial sessions.
 
+## 2026-12-22 — Kama volume conversion done
+
+Than uploaded vol 129 to Teams. With that, the volume conversion (inserting milestones and applying
+styles) is done. Next for the Kama: the vol 1 bibl review described in the entry below.
+
 ## 2026-12-21 — Kama vol 1 bibliographic records made from the catalog spreadsheet
 
 **To do next Kama session: review the new records in `../Kama/bibls/` against the repo's existing
