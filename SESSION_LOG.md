@@ -453,3 +453,16 @@ milestones changed; the wording is identical. Backups: `old-pgd-2026-12-21/befor
 - p. 139 (title page): its title line was missing from doc b; added from scan 311 (backup: `old-pgd-2026-12-21/before-p139-title/`).
 - Blank versos, correctly unmarked: 8, 38, 96, 100, 120, 124, 206, 248, 474, 552, 794.
 - `kama-vol-001-missed-ms.log` is now out of date. Do not re-run insert_milestones/process_volume on vol 001.
+
+## 2026-12-21 — Vol 129 milestoned (0 misses); vol 001 on Teams
+
+- **Vol 001:** Than uploaded the final files to Teams.
+- **Vol 129 (done):** `process_volume.py -v 129 -n -- -s 11 -ns -c -br 273` → 2690 line milestones, 0 missed. Printed =
+  PDF page − 10; a = 1–160, b = 161–271, c = 273–454; p. 272 blank. Output and ReadMe: `Kama/WordDocs/Paged/Kama-v129/`.
+- `resources/ocr/kama-vol-129.txt` was corrected by hand first (`Kama/ocr/` originals untouched): junk first line removed
+  on printed pp. 33, 57, 145, 369, 377; garbled last lines re-entered from the scans on 173, 271, 275. Re-converting the
+  BDRC file would lose this.
+- Nine milestones on an earlier similar phrase were moved in the `*-pgd.txt` files before styling: 44.6, 61.5, 66.3, 71.4,
+  117.6, 311.6, 345.1, 431.3, 442.6. A zero miss count does not show these; compare line starts and lengths with the OCR.
+- `-c` asks for confirmation and accepts only a capital `Y`; without a terminal it hangs, so pipe in `printf 'Y\n'`.
+- The vol 001 workspace files were moved to `workspace/z-done/kama-001-workspace-2026-12-20/`.
